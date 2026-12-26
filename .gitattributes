@@ -4,3 +4,8 @@
 *.jpg binary
 *.webp binary
 *.wav binary
+*.ttf binary
+*.pck binary
+*.wasm binary
+web/*.js -text
+web/*.html -text

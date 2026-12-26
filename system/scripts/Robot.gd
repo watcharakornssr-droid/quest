@@ -65,6 +65,7 @@ func setup(lv, k: int, p: Vector2) -> void:
 	model.scale = Vector3.ONE * sc
 	add_child(model)
 	anim = m["anim"]
+	AnimLOD.attach(anim, self, 60.0)
 	bar_h = float(MODEL_TOP[k]) * sc + 0.3
 	bar_w = maxf(1.3, sc * 1.5)
 	_build_bar()

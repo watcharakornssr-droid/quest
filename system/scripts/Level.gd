@@ -171,7 +171,10 @@ func _build_env() -> void:
 	sun.transform = Transform3D(Basis.looking_at(-sd, Vector3.UP), Vector3.ZERO)
 	sun.light_color = e["sc"]
 	sun.light_energy = 1.6
-	sun.shadow_enabled = true
+	# เบราว์เซอร์วาดฉากซ้ำเพื่อทำเงาไม่ไหว: โหมดประหยัดบนเว็บปิดเงาและลดความละเอียดภาพ 3D
+	var web_low: bool = Game.low_quality and OS.has_feature("web")
+	sun.shadow_enabled = not web_low
+	get_viewport().scaling_3d_scale = 0.75 if web_low else 1.0
 	sun.directional_shadow_max_distance = 90.0 if Game.low_quality else 140.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if Game.low_quality else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	add_child(sun)
@@ -961,6 +964,7 @@ func _spawn_npcs() -> void:
 		m.position = p
 		add_child(m)
 		npcs.append({"x": p.x, "z": p.z, "y": p.y, "floor": i, "node": m, "mk": mk, "body": r, "anim": s["anim"]})
+		AnimLOD.attach(s["anim"], m, 30.0)
 
 func add_pickup(x: float, z: float, t: int, ref_y: float = INF) -> void:
 	var gy := gh(x, z) if ref_y == INF else ground_at(x, z, ref_y)
@@ -968,6 +972,11 @@ func add_pickup(x: float, z: float, t: int, ref_y: float = INF) -> void:
 	m.position = Vector3(x, gy + 0.9, z)
 	add_child(m)
 	var fx := Models.pickup_fx(Game.MAT_COLORS[t])
+	if Game.low_quality:
+		for g in m.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).visibility_range_end = 32.0
+		for g in fx.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).visibility_range_end = 60.0
 	fx.position = Vector3(x, gy + 0.06, z)
 	add_child(fx)
 	pickups.append({"x": x, "z": z, "gy": gy, "t": t, "node": m, "fx": fx, "ph": randf() * TAU})
@@ -1684,7 +1693,7 @@ func _draw_quest() -> void:
 	var vb := _dialog("เควสโค้ด %d/%d" % [q_index + 1, quests.size()], "quest", 700.0)
 	vb.add_child(UI.label(q["q"], 18))
 	var slot: String = qs["pick"] if qs["pick"] != "" else "  ?  "
-	vb.add_child(UI.code_box(String(q["c"]).replace("___", "【" + slot + "】")))
+	vb.add_child(UI.code_box(String(q["c"]).replace("___", "[" + slot + "]")))
 	var ex: Array = []
 	var tests: Array = q["t"]
 	for k in mini(3, tests.size()):
@@ -1695,7 +1704,7 @@ func _draw_quest() -> void:
 		ex.append("f(%s) ควรได้ %s" % [", ".join(PackedStringArray(args)), _fmt(t[1])])
 	vb.add_child(UI.label("ตัวอย่างที่ใช้ทดสอบ: " + " · ".join(PackedStringArray(ex)), 14, Color(1, 1, 1, 0.75)))
 	if not qs["done"]:
-		vb.add_child(UI.label("เลือกโค้ดที่ถูกต้องใส่ลงในช่อง 【 ? 】", 14, Color(1, 1, 1, 0.75)))
+		vb.add_child(UI.label("เลือกโค้ดที่ถูกต้องใส่ลงในช่อง [ ? ]", 14, Color(1, 1, 1, 0.75)))
 		var opts: Array = qs["opts"]
 		for i in opts.size():
 			var b := UI.button(String(opts[i]), func(): _pick_answer(i), 16)

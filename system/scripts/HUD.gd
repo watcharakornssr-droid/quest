@@ -244,7 +244,7 @@ func refresh() -> void:
 		var key := "" if Game.is_touch else "[R] "
 		skill_lbl.text = key + String(si["name"]) + ("  พร้อม!" if level.skills.cd <= 0.0 else "  %d วิ" % ceili(level.skills.cd))
 		skill_bar.value = level.skills.ready_ratio() * 100.0
-	stats.text = "⚔ %s · กระสุน %d · EMP %d · ยา %d · ระเบิด %d · เกราะ %d · EXP %d" % ["กุญแจ" if level.player.holding_key else Game.WEAPON_NAMES[Game.cur_weapon], Game.ammo, Game.emp, Game.med, Game.gren, int(Game.armor), Game.xp]
+	stats.text = "★ %s · กระสุน %d · EMP %d · ยา %d · ระเบิด %d · เกราะ %d · EXP %d" % ["กุญแจ" if level.player.holding_key else Game.WEAPON_NAMES[Game.cur_weapon], Game.ammo, Game.emp, Game.med, Game.gren, int(Game.armor), Game.xp]
 	var ms: Array = []
 	for i in 9:
 		ms.append("%s %d" % [Game.MAT_NAMES[i], Game.mats[i]])
@@ -342,6 +342,31 @@ class MiniMap extends Control:
 	var level
 	var big := false
 	var t := 0.0
+	# รวมรูปทรงทั้งหมดเป็นชุดเดียว วาดครั้งเดียว (เดิมวาดทีละชิ้นเป็นร้อยครั้งต่อเฟรม ทำให้เว็บช้า)
+	var _pts := PackedVector2Array()
+	var _cols := PackedColorArray()
+	var _idx := PackedInt32Array()
+
+	func _poly(pts: PackedVector2Array, col: Color) -> void:
+		var o := _pts.size()
+		for v in pts:
+			_pts.append(v)
+			_cols.append(col)
+		for i in range(1, pts.size() - 1):
+			_idx.append_array([o, o + i, o + i + 1])
+
+	func _dot(at: Vector2, r: float, col: Color) -> void:
+		var pts := PackedVector2Array()
+		for i in 12:
+			pts.append(at + Vector2.from_angle(TAU * i / 12.0) * r)
+		_poly(pts, col)
+
+	func _flush() -> void:
+		if not _idx.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, _cols)
+		_pts.clear()
+		_cols.clear()
+		_idx.clear()
 
 	func _process(delta: float) -> void:
 		t += delta
@@ -391,7 +416,7 @@ class MiniMap extends Control:
 					inside = true
 				pts.append(v)
 			if inside:
-				draw_colored_polygon(pts, col)
+				_poly(pts, col)
 		# ตึกเควส
 		var qt = level.tower
 		if qt != null:
@@ -403,21 +428,22 @@ class MiniMap extends Control:
 					tin = true
 				tp.append(v)
 			if tin:
-				draw_colored_polygon(tp, Color(qt.accent, 0.6))
+				_poly(tp, Color(qt.accent, 0.6))
+				_flush()
 				tp.append(tp[0])
 				draw_polyline(tp, qt.accent.lightened(0.3), 2.0)
 		if level.door != null:
 			var g: Vector2 = tf.call(level.gate.x, level.gate.y)
 			if big or g.distance_to(c) < lim:
-				draw_circle(g, 6.0, Color("2ad88a") if level.door_open else Color("ff4d5e"))
+				_dot(g, 6.0, Color("2ad88a") if level.door_open else Color("ff4d5e"))
 		for pk in level.pickups:
 			var v: Vector2 = tf.call(pk["x"], pk["z"])
 			if big or v.distance_to(c) < lim:
-				draw_circle(v, 2.5, Game.MAT_COLORS[pk["t"]])
+				_dot(v, 2.5, Game.MAT_COLORS[pk["t"]])
 		for n in level.npcs:
 			var v: Vector2 = tf.call(n["x"], n["z"])
 			if big or v.distance_to(c) < lim:
-				draw_circle(v, 5.0, Color("ffeb3b"))
+				_dot(v, 5.0, Color("ffeb3b"))
 		var blink := fmod(Time.get_ticks_msec() / 250.0, 2.0) > 1.0
 		for r in level.robots:
 			if not is_instance_valid(r):
@@ -429,7 +455,8 @@ class MiniMap extends Control:
 					rc = Color("8aa0c0")
 				elif r.chase:
 					rc = Color("ff2a2a") if blink else Color("ff8a8a")
-				draw_circle(v, 6.0 if r.kind >= 3 else 3.5, rc)
+				_dot(v, 6.0 if r.kind >= 3 else 3.5, rc)
+		_flush()
 		var tg = level.target()
 		if tg != null:
 			var v: Vector2 = tf.call(tg[0], tg[1])

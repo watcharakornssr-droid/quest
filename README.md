@@ -5,7 +5,13 @@
 ![หน้าเลือกตัวละคร](docs/select.png)
 ![ในเกม](docs/gameplay.png)
 
-## เปิดเกม
+## เล่นบนเว็บ
+
+**https://watcharakornssr-droid.github.io/quest/**
+
+ใช้คอมพิวเตอร์กับ Chrome หรือ Edge โหลดครั้งแรกประมาณ 70 MB คลิกที่จอเพื่อหมุนกล้องด้วยเมาส์ กด Esc เพื่อปล่อยเมาส์ บัญชีและเซฟเก็บไว้ในเบราว์เซอร์ของเครื่องนั้น ถ้าล้างข้อมูลเว็บ เซฟจะหาย
+
+## เปิดเกมใน Godot
 
 1. ติดตั้ง [Godot 4.7](https://godotengine.org/download) ขึ้นไป (รุ่น Standard)
 2. ดาวน์โหลดหรือ clone โปรเจกต์นี้
@@ -14,7 +20,7 @@
 
 ไม่ต้องติดตั้งปลั๊กอินเพิ่ม และเล่นแบบออฟไลน์ได้ทันที
 
-> เกมใช้ฟอนต์ภาษาไทยของเครื่อง ถ้าตัวอักษรไทยไม่ขึ้น ให้ติดตั้ง Noto Sans Thai หรือ Sarabun
+ฟอนต์ภาษาไทยแนบมาใน `assets/fonts/` แล้ว (สัญญาอนุญาต SIL OFL 1.1)
 
 ## ด่าน
 
@@ -50,14 +56,24 @@
 
 ```
 project.godot        ไฟล์หลักของโปรเจกต์
-assets/              โมเดล 3D เสียง และรูปภาพ
+assets/              โมเดล 3D เสียง รูปภาพ และฟอนต์
 system/scenes/       ฉากหลัก
 system/scripts/      โค้ดเกม (GDScript)
 system/data/         เควสและค่าเชื่อมต่อ Supabase
 tools/               สคริปต์ Python สร้างโมเดลและเสียง + คู่มือ Supabase
 voice_samples/       ตัวอย่างเสียง AI King
 docs/                ภาพประกอบ README
+index.html, web/     เกมเวอร์ชันเว็บที่ export แล้ว (GitHub Pages)
+export_presets.cfg   ค่าสำหรับ export เว็บ
 ```
+
+## อัปเดตเวอร์ชันเว็บ
+
+แก้เกมแล้วเว็บจะไม่เปลี่ยนเอง ต้อง export ใหม่:
+
+1. ใน Godot เปิด **Editor → Manage Export Templates** แล้วติดตั้งชุดของเวอร์ชันที่ใช้ (ครั้งแรกครั้งเดียว)
+2. **Project → Export → Web → Export Project** บันทึกทับ `web/index.html`
+3. commit และ push โฟลเดอร์ `web/`
 
 ## สร้างโมเดลใหม่ (ไม่บังคับ)
 

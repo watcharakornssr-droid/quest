@@ -231,7 +231,7 @@ func _login_button(text: String, cb: Callable) -> Button:
 	sweep.rotation = 0.35
 	b.add_child(sweep)
 	var lbl := Label.new()
-	lbl.text = "⚔  " + text
+	lbl.text = "★  " + text
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE

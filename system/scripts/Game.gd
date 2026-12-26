@@ -59,7 +59,7 @@ var quests := {}
 var is_touch := false
 var sens := 1.0
 var low_quality := false
-var ui_font: SystemFont
+var ui_font: Font
 
 # ---- สถานะระหว่างเล่น ----
 var hp := 100.0
@@ -76,7 +76,7 @@ var run := {"wr": 0, "hn": 0, "dead": 0}
 
 func _ready() -> void:
 	is_touch = DisplayServer.is_touchscreen_available()
-	low_quality = is_touch
+	low_quality = is_touch or OS.has_feature("web")
 	_setup_input()
 	_setup_font()
 	quests = JSON.parse_string(FileAccess.get_file_as_string("res://system/data/quests.json"))
@@ -102,16 +102,31 @@ func _setup_input() -> void:
 	InputMap.action_add_event("attack", mb)
 
 func _setup_font() -> void:
-	## ฟอนต์ระบบที่รองรับภาษาไทย ถ้าตัวอักษรไทยไม่ขึ้น ให้ใส่ไฟล์ .ttf ภาษาไทยในโปรเจกต์แล้วโหลดตรงนี้แทน
-	ui_font = SystemFont.new()
-	ui_font.font_names = PackedStringArray(["Leelawadee UI", "Tahoma", "Noto Sans Thai", "Sarabun", "sans-serif"])
-	ui_font.allow_system_fallback = true
+	## บนเครื่องใช้ฟอนต์ระบบก่อน ถ้าไม่มีจึงใช้ฟอนต์ที่แนบมา ส่วนบนเว็บใช้ฟอนต์ที่แนบมาเสมอ (เบราว์เซอร์ไม่มีฟอนต์ระบบให้เกม)
+	ui_font = _font(["Leelawadee UI", "Tahoma", "Noto Sans Thai", "Sarabun", "sans-serif"], "res://assets/fonts/Sarabun-Regular.ttf")
 	ThemeDB.fallback_font = ui_font
 	ThemeDB.fallback_font_size = 18
+	if OS.has_feature("web"):
+		# ตัวอักษรละตินใช้ฟอนต์ธีมเดิม ส่วนไทยและสัญลักษณ์ใช้ฟอนต์ที่แนบมา
+		var th := FontVariation.new()
+		th.base_font = ThemeDB.get_default_theme().default_font
+		th.fallbacks = [load("res://assets/fonts/Sarabun-Regular.ttf"), load("res://assets/fonts/NotoSansSymbols2-Regular.ttf")] as Array[Font]
+		ThemeDB.get_default_theme().default_font = th
 
-func mono_font() -> SystemFont:
+func mono_font() -> Font:
+	return _font(["Consolas", "Menlo", "DejaVu Sans Mono", "Courier New", "monospace"], "res://assets/fonts/JetBrainsMono.ttf")
+
+func _font(system_names: Array, bundled: String) -> Font:
+	var chain: Array[Font] = [load("res://assets/fonts/Sarabun-Regular.ttf"), load("res://assets/fonts/NotoSansSymbols2-Regular.ttf")]
+	if OS.has_feature("web"):
+		var v := FontVariation.new()
+		v.base_font = load(bundled)
+		v.fallbacks = chain
+		return v
 	var f := SystemFont.new()
-	f.font_names = PackedStringArray(["Consolas", "Menlo", "DejaVu Sans Mono", "Courier New", "monospace"])
+	f.font_names = PackedStringArray(system_names)
+	f.allow_system_fallback = true
+	f.fallbacks = chain
 	return f
 
 # ---------------- บัญชีผู้ใช้ ----------------

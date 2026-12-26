@@ -144,7 +144,7 @@ func look_delta(rel: Vector2) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if level == null or level.ui_open:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or (_web_mouse() and event.button_mask != 0)):
 		look_delta(event.relative)
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -205,7 +205,7 @@ func _physics_process(delta: float) -> void:
 	elif cam.v_offset != 0.0:
 		cam.h_offset = 0.7
 		cam.v_offset = 0.0
-	if Input.is_action_pressed("attack") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if Input.is_action_pressed("attack") and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _web_mouse()):
 		level.try_attack()
 	if level.touch_attack:
 		level.try_attack()
@@ -228,3 +228,7 @@ func _animate(delta: float, v: float) -> void:
 		_play("Run" + sfx if v > 3.5 else "Walk" + sfx, 0.18, clampf(v / (6.5 if v > 3.5 else 2.2), 0.6, 1.2))
 	else:
 		_play("Idle" + sfx, 0.2)
+
+## บนเว็บ บางเบราว์เซอร์ไม่ยอมล็อกเมาส์: ให้กดเมาส์ค้างแล้วลากเพื่อหมุนกล้องแทน
+func _web_mouse() -> bool:
+	return OS.has_feature("web") and not Game.is_touch
