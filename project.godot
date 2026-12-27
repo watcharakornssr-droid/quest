@@ -14,7 +14,10 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Quest Survival: Escape from AI"
+config/name="Quest Survival"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Quest Survival- Escape from AI"
+config/custom_user_dir_name.web="godot/app_userdata/Quest Survival- Escape from AI"
 run/main_scene="res://system/scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 

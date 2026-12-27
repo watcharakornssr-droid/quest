@@ -97,17 +97,15 @@ func _start() -> void:
 
 # ---------- ตัวอย่าง 3D ----------
 func _build_preview() -> void:
-	var svc := SubViewportContainer.new()
-	svc.stretch = true
+	sv = SubViewport.new()
+	var svc := UI.viewport_rect(sv)
 	UI.place(svc, 0.02, 0.13, 0.48, 0.9, 0, 0, 0, 0)
 	svc.mouse_filter = Control.MOUSE_FILTER_STOP
 	svc.gui_input.connect(_preview_input)
 	add_child(svc)
-	sv = SubViewport.new()
 	sv.transparent_bg = true
 	sv.own_world_3d = true
-	sv.msaa_3d = Viewport.MSAA_4X if not Game.low_quality else Viewport.MSAA_DISABLED
-	svc.add_child(sv)
+	sv.msaa_3d = Viewport.MSAA_4X
 	var cam := Camera3D.new()
 	cam.fov = 30.0
 	cam.position = Vector3(0, 1.25, 4.3)

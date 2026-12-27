@@ -119,6 +119,24 @@ static func close_dialog(vb: Node) -> void:
 	if vb != null and is_instance_valid(vb) and vb.has_meta("overlay"):
 		(vb.get_meta("overlay") as Node).queue_free()
 
+## กรอบแสดงฉาก 3D ที่เรนเดอร์ตามพิกเซลจริงของจอ (SubViewportContainer เรนเดอร์ที่ขนาดฐาน 1280x720 แล้วขยาย ภาพจึงแตก)
+static func viewport_rect(sv: SubViewport) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.add_child(sv)
+	tr.texture = sv.get_texture()
+	var fit := func():
+		if tr.is_inside_tree():
+			var px: Vector2 = tr.size * tr.get_viewport().get_final_transform().get_scale()
+			sv.size = Vector2i(px.ceil()).clamp(Vector2i(2, 2), Vector2i(2048, 2048))
+	tr.resized.connect(fit)
+	tr.ready.connect(func():
+		fit.call()
+		tr.get_viewport().size_changed.connect(fit)
+		tr.tree_exiting.connect(func(): tr.get_viewport().size_changed.disconnect(fit)))
+	return tr
+
 static func settings_dialog(parent: Node) -> void:
 	var vb := dialog(parent, "ตั้งค่า")
 	vb.add_child(label("ความไวเมาส์ / การหมุนกล้อง"))

@@ -171,10 +171,11 @@ func _build_env() -> void:
 	sun.transform = Transform3D(Basis.looking_at(-sd, Vector3.UP), Vector3.ZERO)
 	sun.light_color = e["sc"]
 	sun.light_energy = 1.6
-	# เบราว์เซอร์วาดฉากซ้ำเพื่อทำเงาไม่ไหว: โหมดประหยัดบนเว็บปิดเงาและลดความละเอียดภาพ 3D
+	# เบราว์เซอร์วาดฉากซ้ำเพื่อทำเงาไม่ไหว: โหมดประหยัดบนเว็บปิดเงา แต่คงความละเอียดเต็มและลบรอยหยักให้ภาพคม
 	var web_low: bool = Game.low_quality and OS.has_feature("web")
 	sun.shadow_enabled = not web_low
-	get_viewport().scaling_3d_scale = 0.75 if web_low else 1.0
+	get_viewport().scaling_3d_scale = 1.0
+	get_viewport().msaa_3d = Viewport.MSAA_2X if Game.low_quality else Viewport.MSAA_4X
 	sun.directional_shadow_max_distance = 90.0 if Game.low_quality else 140.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if Game.low_quality else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	add_child(sun)

@@ -167,15 +167,14 @@ func _pick(i: int) -> void:
 
 # ---------- ตัวละคร 3D หันหน้ามาทางผู้เล่น ----------
 func _build_hero() -> void:
-	var svc := SubViewportContainer.new()
-	svc.stretch = true
+	var sv := SubViewport.new()
+	var svc := UI.viewport_rect(sv)
 	UI.place(svc, 0.0, (0.3), (0.24), (1.0), 0.0, 0.0, 0.0, 0.0)
 	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(svc)
-	var sv := SubViewport.new()
 	sv.transparent_bg = true
 	sv.own_world_3d = true
-	svc.add_child(sv)
+	sv.msaa_3d = Viewport.MSAA_4X
 	var cam := Camera3D.new()
 	cam.fov = 28.0
 	cam.position = Vector3(0, 1.15, 5.6)
