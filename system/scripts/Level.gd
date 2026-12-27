@@ -1019,6 +1019,9 @@ func move_input() -> Vector2:
 	return v.limit_length(1.0)
 
 func _process(delta: float) -> void:
+	# การล็อกเมาส์ที่ค้างอยู่ในเบราว์เซอร์อาจมาถึงหลังเปิดหน้าต่างแล้ว: ปล่อยอีกครั้ง
+	if cur_dialog != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if player == null:
 		return
 	tick += delta
@@ -1587,7 +1590,9 @@ func _update_effects(delta: float) -> void:
 
 # =================== หน้าต่าง (เควส คลัง แผนที่ พัก) ===================
 func _dialog(title: String, kind: String, width: float = 640.0) -> VBoxContainer:
-	close_dialog()
+	# ปิดหน้าต่างเก่าโดยไม่ล็อกเมาส์: บนเว็บการล็อกมาช้ากว่าคำสั่งปล่อย เมาส์จะหายในหน้าต่างใหม่
+	if cur_dialog != null:
+		UI.close_dialog(cur_dialog)
 	ui_open = true
 	cur_dialog_kind = kind
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
