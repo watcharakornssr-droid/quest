@@ -47,7 +47,9 @@ func _ready() -> void:
 	_place(_invisible_button(func(): pass), 1598, 12, 57, 55)
 	var rem := _load_remember()
 	u_edit.text = rem
-	if rem != "":
+	if WebField.needed():
+		pass # จอสัมผัส: รอให้ผู้เล่นแตะช่องเอง คีย์บอร์ดถึงจะขึ้น
+	elif rem != "":
 		p_edit.call_deferred("grab_focus")
 	else:
 		u_edit.call_deferred("grab_focus")

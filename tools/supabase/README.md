@@ -20,6 +20,8 @@
 }
 ```
 
+เวอร์ชันเว็บต้อง export ใหม่หลังแก้ไฟล์นี้ (ดู README หลัก)
+
 เปิดเกม หน้าล็อกอินจะขึ้น **☁ เชื่อมต่อ Supabase แล้ว** ถ้าค่าถูกต้อง
 
 ## 3. สร้างตารางเซฟ
@@ -31,6 +33,9 @@ Supabase Dashboard → **SQL Editor** → วางไฟล์ `setup.sql` ท�
 **Authentication → Sign In / Providers → Email**
 - เปิด *Confirm email* = ผู้เล่นต้องกดลิงก์ในอีเมลก่อนเข้าเกม
 - ปิด = สมัครแล้วเข้าเกมได้ทันที (สะดวกตอนทดสอบ)
+
+**Authentication → URL Configuration → Site URL** ใส่ `https://watcharakornssr-droid.github.io/quest/`
+ไม่งั้นลิงก์ยืนยันในอีเมลจะพาไปหน้าที่เปิดไม่ได้
 
 ## โค้ดที่ใช้เรียก (อยู่ใน Supabase.gd แล้ว)
 

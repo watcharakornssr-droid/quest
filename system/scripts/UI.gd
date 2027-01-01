@@ -71,6 +71,8 @@ static func line_edit(ph: String, secret: bool = false) -> LineEdit:
 	e.add_theme_stylebox_override("normal", sbox(Color("0c1a31"), Color("2a5a99"), 2, 10))
 	e.add_theme_stylebox_override("focus", sbox(Color("0c1a31"), CYAN, 2, 10))
 	e.add_theme_color_override("font_placeholder_color", Color("8aa3c4"))
+	if WebField.needed():
+		e.add_child(WebField.new())
 	return e
 
 static func code_box(text: String) -> PanelContainer:
@@ -90,6 +92,7 @@ static func dialog(parent: Node, title: String, width: float = 560.0) -> VBoxCon
 	ov.color = Color(0, 0, 0, 0.65)
 	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ov.mouse_filter = Control.MOUSE_FILTER_STOP
+	ov.add_to_group("dialog_overlay")
 	parent.add_child(ov)
 	var cc := CenterContainer.new()
 	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
