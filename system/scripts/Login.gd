@@ -53,7 +53,14 @@ func _ready() -> void:
 		p_edit.call_deferred("grab_focus")
 	else:
 		u_edit.call_deferred("grab_focus")
-	if not cloud:
+	var link: Dictionary = Supabase.take_link() if cloud else {}
+	if link.get("type", "") == "recovery" and link.has("access_token"):
+		_new_password(link["access_token"])
+	elif link.has("access_token"):
+		_say("ยืนยันอีเมลแล้ว เข้าสู่ระบบได้เลย", Color("9dff9d"))
+	elif link.has("error_description"):
+		_say("ลิงก์ในอีเมลหมดอายุหรือใช้ไปแล้ว ขอลิงก์ใหม่อีกครั้ง")
+	elif not cloud:
 		_say("โหมดออฟไลน์ (ยังไม่ได้ตั้งค่า Supabase)", Color("8aa3c4"))
 	elif Supabase.has_saved_session():
 		_auto_login()
@@ -89,9 +96,13 @@ func _auto_login() -> void:
 func _enter_cloud() -> void:
 	busy = true
 	_say("กำลังโหลดข้อมูลผู้เล่น...", Color("9fd8ff"))
-	var s = await Supabase.load_save()
+	var r: Dictionary = await Supabase.load_save()
 	busy = false
-	Game.enter_cloud(Supabase.display_name(), s)
+	if not r["ok"]:
+		# ห้ามเข้าเกมต่อ ไม่งั้นเซฟว่างในเครื่องนี้จะทับเซฟบนคลาวด์
+		_say("โหลดเซฟไม่ได้ กดเข้าสู่ระบบอีกครั้ง")
+		return
+	Game.enter_cloud(Supabase.display_name(), r["save"])
 	main.show_select()
 
 ## แผงล็อกอินจริง: ปิดทับฟอร์มที่วาดไว้ในภาพพื้นหลังทั้งหมด แล้ววางช่องกรอก/ปุ่ม/ข้อความเป็นของจริงทั้งหมด
@@ -365,6 +376,33 @@ func _register() -> void:
 		else:
 			_say("สมัครสำเร็จ! กรอกรหัสผ่านแล้วเข้าสู่ระบบ", Color("9dff9d"))
 	vb.add_child(UI.button("สมัครสมาชิก", ok_cb))
+	vb.add_child(UI.button("ปิด", func(): UI.close_dialog(vb)))
+
+## มาจากลิงก์ "ลืมรหัสผ่าน" ในอีเมล
+func _new_password(token: String) -> void:
+	var vb := UI.dialog(self, "ตั้งรหัสผ่านใหม่")
+	var np := UI.line_edit("รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)", true)
+	var nq := UI.line_edit("ยืนยันรหัสผ่านใหม่", true)
+	var m := UI.label("", 16, Color("ffd54f"))
+	for c in [np, nq, m]:
+		vb.add_child(c)
+	var ok_cb := func():
+		if np.text.length() < 6:
+			m.text = "รหัสผ่านอย่างน้อย 6 ตัวอักษร"
+			return
+		if np.text != nq.text:
+			m.text = "รหัสผ่านไม่ตรงกัน"
+			return
+		m.text = "กำลังบันทึก..."
+		var r: Dictionary = await Supabase.set_password(token, np.text)
+		if not is_instance_valid(m):
+			return
+		if not r["ok"]:
+			m.text = r["error"]
+			return
+		UI.close_dialog(vb)
+		_say("ตั้งรหัสผ่านใหม่แล้ว เข้าสู่ระบบได้เลย", Color("9dff9d"))
+	vb.add_child(UI.button("บันทึกรหัสผ่านใหม่", ok_cb))
 	vb.add_child(UI.button("ปิด", func(): UI.close_dialog(vb)))
 
 func _forgot() -> void:

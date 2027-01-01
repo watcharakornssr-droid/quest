@@ -58,7 +58,7 @@ Supabase Dashboard → **SQL Editor** → วางไฟล์ `setup.sql` ท�
 var r: Dictionary = await Supabase.sign_in("player@mail.com", "123456", true)
 if r["ok"]:
 	print("เข้าสู่ระบบแล้ว: ", Supabase.display_name())
-	var save = await Supabase.load_save()
+	var save = (await Supabase.load_save())["save"]
 else:
 	print(r["error"])
 ```

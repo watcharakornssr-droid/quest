@@ -77,6 +77,8 @@ func _err_text(result: int, code: int, data) -> String:
 		return "ยังไม่ได้ยืนยันอีเมล — เปิดลิงก์ยืนยันในกล่องจดหมายก่อน"
 	if low.contains("already") and (low.contains("registered") or low.contains("exists")):
 		return "อีเมลนี้สมัครสมาชิกแล้ว"
+	if low.contains("same_password") or low.contains("different from the old"):
+		return "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสเดิม"
 	if low.contains("weak_password") or low.contains("password should"):
 		return "รหัสผ่านง่ายเกินไป (อย่างน้อย 6 ตัวอักษร)"
 	if low.contains("email_address_invalid") or low.contains("invalid format") or low.contains("unable to validate email"):
@@ -183,6 +185,20 @@ func sign_up(mail: String, pw: String, username: String) -> Dictionary:
 func send_reset(mail: String) -> Dictionary:
 	return await _req(HTTPClient.METHOD_POST, "/auth/v1/recover", {"email": mail.strip_edges()})
 
+## ตั้งรหัสผ่านใหม่ด้วย token จากลิงก์ในอีเมล
+func set_password(token: String, pw: String) -> Dictionary:
+	return await _req(HTTPClient.METHOD_PUT, "/auth/v1/user", {"password": pw}, token)
+
+## เว็บ: อ่านค่าที่ Supabase แนบมากับลิงก์ในอีเมล (#access_token=...&type=recovery) แล้วลบออกจากแถบที่อยู่
+func take_link() -> Dictionary:
+	if not OS.has_feature("web"):
+		return {}
+	var h = JavaScriptBridge.eval("(() => { const h = location.hash; if (!/access_token=|error_description=/.test(h)) return ''; history.replaceState(null, '', location.pathname + location.search); return h.slice(1); })()", true)
+	var d := {}
+	for kv in String(h if h != null else "").split("&", false):
+		d[kv.get_slice("=", 0)] = kv.substr(kv.find("=") + 1).replace("+", " ").uri_decode()
+	return d
+
 func sign_out() -> void:
 	await flush_save()
 	if access_token != "":
@@ -190,14 +206,14 @@ func sign_out() -> void:
 	_clear()
 
 # ---------------- บันทึกความคืบหน้าบนคลาวด์ ----------------
-## โหลดเซฟจากตาราง game_saves (null = ยังไม่เคยเซฟ หรือโหลดไม่ได้)
-func load_save():
+## โหลดเซฟจากตาราง game_saves: {"ok", "save"} (save = null คือยังไม่เคยเซฟ)
+func load_save() -> Dictionary:
 	var t := await _token()
 	var r := await _req(HTTPClient.METHOD_GET, "/rest/v1/game_saves?select=save&user_id=eq." + user_id, null, t)
+	var s = null
 	if r["ok"] and r["data"] is Array and (r["data"] as Array).size() > 0:
-		var s = r["data"][0].get("save", null)
-		return s if s is Dictionary else null
-	return null
+		s = r["data"][0].get("save", null)
+	return {"ok": r["ok"], "save": s if s is Dictionary else null, "error": r["error"]}
 
 ## จดไว้ว่าต้องอัปโหลด (อัปโหลดจริงทุก ๆ SAVE_INTERVAL วินาที ไม่ยิงถี่)
 func queue_save(save: Dictionary) -> void:
